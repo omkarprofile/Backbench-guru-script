@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backbench Guru — Season 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi:ital@0;1&family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #E8650A;
+    --saffron-lt: #FFF0E6;
+    --ink: #1A1208;
+    --slate: #3D3530;
+    --muted: #8C7B6E;
+    --line: #E2D9CE;
+    --chalk: #FDFAF6;
+    --ghost: #F5F0EA;
+    --amber-bg: #FAEEDA; --amber: #7A4508;
+    --blue-bg: #E6F1FB;  --blue: #0D4580;
+    --red-bg: #FCEBEB;   --red: #8C1F1F;
+    --green-bg: #E8F5EE; --green: #145229;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--chalk);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  .page { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+  /* ── Series header ── */
+  .series-header {
+    text-align: center;
+    padding: 2.5rem 1rem 2rem;
+    border-bottom: 2.5px solid var(--saffron);
+    margin-bottom: 2.5rem;
+  }
+  .series-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 900;
+    color: var(--saffron);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .series-tagline {
+    font-family: 'Tiro Devanagari Marathi', serif;
+    font-size: 1.05rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 1.2rem;
+  }
+  .series-badges { display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap; }
+  .badge {
+    font-size: 0.65rem; font-weight: 500;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 11px; border-radius: 100px;
+  }
+  .badge-saffron { background: var(--saffron-lt); color: var(--saffron); }
+  .badge-blue    { background: var(--blue-bg);    color: var(--blue); }
+  .badge-green   { background: var(--green-bg);   color: var(--green); }
+
+  /* ── Ep nav ── */
+  .ep-nav {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+    justify-content: center; margin-bottom: 2rem;
+  }
+  .ep-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem; font-weight: 500;
+    background: white; border: 1px solid var(--line);
+    color: var(--muted); padding: 5px 12px;
+    border-radius: 6px; cursor: pointer; transition: all .15s;
+  }
+  .ep-btn:hover { border-color: var(--saffron); color: var(--saffron); }
+  .ep-btn.active { background: var(--saffron); border-color: var(--saffron); color: white; }
+
+  /* ── Episode card ── */
+  .episode { display: none; animation: fadein .25s ease; }
+  .episode.visible { display: block; }
+  @keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  .ep-header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 0.4rem; }
+  .ep-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; font-weight: 900;
+    color: var(--line); line-height: 1;
+    user-select: none;
+  }
+  .ep-meta { flex: 1; }
+  .ep-label {
+    font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 2px;
+  }
+  .ep-title {
+    font-family: 'Tiro Devanagari Marathi', serif;
+    font-size: 1.9rem; font-weight: 700;
+    color: var(--ink); line-height: 1.2;
+  }
+  .ep-rule {
+    height: 3px; background: var(--saffron);
+    border-radius: 2px; margin: 1rem 0 1.8rem;
+    position: relative;
+  }
+
+  /* ── Section tags ── */
+  .tag {
+    display: inline-block;
+    font-size: 0.62rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 4px;
+    margin: 1rem 0 0.7rem;
+  }
+  .tag-hook  { background: var(--amber-bg); color: var(--amber); }
+  .tag-scene { background: var(--blue-bg);  color: var(--blue); }
+  .tag-cliff { background: var(--red-bg);   color: var(--red); }
+  .tag-cont  { background: var(--green-bg); color: var(--green); }
+
+  /* ── Scene heading ── */
+  .scene-hdr {
+    font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin: 0.6rem 0 0.7rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* ── Action line ── */
+  .action {
+    font-family: 'Tiro Devanagari Marathi', serif;
+    font-size: 1rem; line-height: 1.9;
+    color: var(--slate); margin-bottom: 0.55rem;
+  }
+  .action.en {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.88rem; font-style: italic; color: var(--muted);
+  }
+
+  /* ── Dialogue block ── */
+  .dlg {
+    margin: 0.9rem 0 0.9rem 0;
+    padding-left: 1.1rem;
+    border-left: 3px solid var(--saffron);
+  }
+  .dlg-char {
+    font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--saffron); margin-bottom: 1px;
+  }
+  .dlg-note {
+    font-family: 'Tiro Devanagari Marathi', serif;
+    font-size: 0.85rem; color: var(--muted);
+    font-style: italic; margin-bottom: 2px;
+  }
+  .dlg-text {
+    font-family: 'Tiro Devanagari Marathi', serif;
+    font-size: 1rem; line-height: 1.8; color: var(--ink);
+  }
+
+  /* ── Cut to black ── */
+  .cut {
+    border-top: 1px dashed var(--line);
+    margin: 1.5rem 0 0.5rem;
+    padding-top: 0.7rem;
+    text-align: right;
+    font-size: 0.68rem; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── Bottom nav ── */
+  .bottom-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 2.5rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .nav-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem; font-weight: 500;
+    background: none; border: 1px solid var(--line);
+    color: var(--muted); padding: 6px 15px;
+    border-radius: 6px; cursor: pointer; transition: all .15s;
+  }
+  .nav-btn:hover { border-color: var(--saffron); color: var(--saffron); }
+  .nav-btn:disabled { opacity: .3; pointer-events: none; }
+  .ep-counter { font-size: 0.7rem; color: var(--muted); }
+
+  @media print {
+    .ep-nav, .bottom-nav { display: none; }
+    .episode { display: block !important; page-break-after: always; }
+    body { background: white; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="series-header">
+    <div class="series-title">Backbench Guru</div>
+    <div class="series-tagline">"एक underdog मुलगा — ज्याला सगळे गुरू बनवतात."</div>
+    <div class="series-badges">
+      <span class="badge badge-saffron">Marathi</span>
+      <span class="badge badge-blue">Vertical Micro Drama</span>
+      <span class="badge badge-green">Season 1 · Episodes 1–10</span>
+    </div>
+  </div>
+
+  <div class="ep-nav" id="epNav"></div>
+  <div id="epContainer"></div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeEp(-1)">← मागे</button>
+    <span class="ep-counter" id="epCounter"></span>
+    <button class="nav-btn" id="nextBtn" onclick="changeEp(1)">पुढे →</button>
+  </div>
+
+</div>
+
+<script>
+const episodes = [
+  {
+    num: 1, deva: "करकटक", en: "Karkattk",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "INT. CLASSROOM — DAY", lines: [
+          { type: "action", text: "वर्गात हलका गोंधळ. मुलं बोलत आहेत, हसत आहेत." },
+          { type: "action", text: "दरवाजातून विनू येतो — bag खांद्यावर. साधा मुलगा. कुणी बघत नाही त्याच्याकडे." },
+          { type: "action", text: "तो आपल्या बाकाकडे बसायला जातो." },
+          { type: "action", text: "CRACK.", en: true },
+          { type: "action", text: "विनू ताडकन उठतो आणि जोरात ओरडतो. खाली बघतो — बाकावर करकटक खोचून ठेवलेलं आहे." },
+          { type: "action", text: "वर्गात एकच हशा." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "विनू करकटक काढतो. हातात धरतो. वर बघतो — सगळे हसत आहेत." },
+          { type: "action", text: "तो करकटक बाजूला ठेवतो. परत बसतो — त्याच बाकावर." },
+          { type: "action", text: 'हशा थांबतो. मुलं एकमेकांकडे बघतात — "हा बसला?"' },
+          { type: "action", text: "बंटी धावत येतो. विनूच्या कानाशी:" },
+          { type: "dlg", char: "बंटी", text: "अरे... मार ना त्यांना. गप्प का बसतोस?" },
+          { type: "action", text: "विनू बंटीकडे बघतो. काहीच बोलत नाही." },
+          { type: "action", text: "गण्या येतो. दुसऱ्या बाजूने:" },
+          { type: "dlg", char: "गण्या", text: "एकदा उठ, दोन दे. मग कुणी करणार नाही परत." },
+          { type: "action", text: "विनू गण्याकडे बघतो. मग समोर बघतो." },
+          { type: "dlg", char: "विनू", text: "राहू दे." },
+          { type: "action", text: 'बंटी, गण्या एकमेकांकडे बघतात — "याला काय झालंय?"' },
+        ]}
+      ]},
+      { tag: "cont", label: "↩ Continued", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "मुलं अजून बघत आहेत — विनू काही करतो का." },
+          { type: "action", text: "विनू bag उघडतो. वही काढतो. लिहायला लागतो." },
+          { type: "action", text: "एक मुलगा मागून हळूच:" },
+          { type: "dlg", char: "मुलगा", note: "(कुजबुजत)", text: "फट्टू." },
+          { type: "action", text: "विनू वर बघत नाही. लिहत राहतो. पँट फाटलीये का ते कळत नाही त्याला. तो लाजून उठतो आणि मागे हात ठेवून बाहेर जायला लागतो." },
+          { type: "dlg", char: "बंटी", text: "कुठे जातोस?" },
+          { type: "action", text: "विनूला काय बोलू ते कळत नाही — तो करंगळी दाखवतो." },
+          { type: "action", text: "बंटी आणि गण्या विनूच्या मागे बघायला जातात तेवढ्यात विनू पटकन बाहेर जातो." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger", scenes: [
+        { hdr: "EXT. SCHOOL BACK — CONTINUOUS", lines: [
+          { type: "action", text: "शाळेमागची बाजू. शांत. कुणीही नाहीये. विनू येतो. पँट बघतो — फाटली नाही. श्वास सोडतो. वळतो. चालायला लागतो." },
+          { type: "action", text: "तेवढ्यात त्याची नजर झाडाखाली जाते. झाडाखाली विक्या बसलेला आहे. एकटा. गुडघ्यात तोंड खुपसलेलं. खांदे हलत आहेत. रडतोय." },
+          { type: "action", text: "विनू थांबतो. बघतो." },
+          { type: "action", text: "विक्या — शाळेतला सर्वात feared मुलगा. दोनदा दहावी फेल. त्याच्यापुढे कुणी बोलत नाही. असा..." },
+          { type: "action", text: "विनू एक क्षण बघतो. हलत नाही. मग हळूच वळतो. चालायला लागतो. आवाज न करता." },
+          { type: "action", text: "जाता जाता — विक्याची नजर वर जाते. विनू जाताना दिसतो — पाठमोरा." },
+          { type: "action", text: "विक्या freeze होतो." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 2, deva: "धमकी", en: "Dhamki",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "INT. CLASSROOM — MORNING", lines: [
+          { type: "action", text: "विनू त्याच्या बाकावर अभ्यास करत बसला आहे. दरवाजात — विक्या येतो. वर्गात अचानक शांतता. नजर थेट विनूवर." },
+          { type: "action", text: "विनू वर बघतो. एक सेकंद. परत वहीत बघतो." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "तास सुरू होतो. सर शिकवत आहेत. विक्या मागच्या बाकावरून विनूला बघतो. विनूला जाणवतंय. पण तो वर बघत नाही." },
+          { type: "action", text: "मधली सुट्टी. मुलं बाहेर जातात. वर्ग रिकामा होतो. विनू बॅगेतून डबा काढायला लागतो. विक्या अजून आहे. उठतो. विनूच्या दिशेने येतो." },
+          { type: "action", text: "विक्या विनूसमोर येतो. जवळ. खाली वाकतो — विनूच्या चेहऱ्याजवळ. आजूबाजूला कुणी नाही. फक्त दोघे." },
+          { type: "dlg", char: "विक्या", note: "(हळू, dangerous)", text: "काल बघितलंस ते विसर." },
+          { type: "action", text: "विनू वर बघतो. विक्याचा चेहरा — एकदम जवळ." },
+          { type: "dlg", char: "विनू", note: "(हळू)", text: "काय बघितलं?" },
+          { type: "action", text: "विक्याच्या कपाळावर शीर उमटते." },
+          { type: "dlg", char: "विक्या", text: "तुला माहीत आहे." },
+          { type: "dlg", char: "विनू", text: "नाही माहीत." },
+          { type: "dlg", char: "विक्या", note: "(दात ओठ खाऊन)", text: "वर्गात सांगशील तर बघ. हात पाय मोडीन." },
+          { type: "action", text: "विनू विक्याकडे बघतो. घाबरत नाही. Blank face." },
+          { type: "action", text: "एक सेकंद. दोन सेकंद. तीन सेकंद." },
+          { type: "dlg", char: "विनू", text: "नाही सांगणार." },
+          { type: "dlg", char: "विक्या", text: "का नाही सांगणार?" },
+          { type: "action", text: "विनू एक क्षण विचार करतो." },
+          { type: "dlg", char: "विनू", text: "कारण सांगण्यासारखं काही नाहीये." },
+          { type: "action", text: "विक्या विनूचा चेहरा वाचायचा प्रयत्न करतो. Act करतोय की खरंच? कळत नाही. विक्या परत सरळ होतो." },
+          { type: "dlg", char: "विक्या", note: "(हळूच)", text: "बघतो तुला." },
+          { type: "action", text: "निघतो. विनू त्याच्या पाठमोऱ्या आकृतीकडे बघतो. श्वास सोडतो." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger (70–90 sec)", scenes: [
+        { hdr: null, lines: [
+          { type: "action", text: "बंटी आणि गण्या खिडकीतून बघत होते. ते आत येतात." },
+          { type: "dlg", char: "बंटी", text: "विक्या काय म्हणाला?" },
+          { type: "dlg", char: "गण्या", text: "मारणार आहे का तुला?" },
+          { type: "action", text: "विनू दोघांकडे बघतो." },
+          { type: "dlg", char: "विनू", text: "काही नाही म्हणाला." },
+          { type: "dlg", char: "बंटी", text: '"काही नाही?"' },
+          { type: "dlg", char: "गण्या", note: "(विनूचा चेहरा बघत)", text: "खरं सांग." },
+          { type: "action", text: "विनू एक क्षण दोघांकडे बघतो. विनू डबा उचलतो आणि बाहेर जातो." },
+          { type: "dlg", char: "बंटी", text: "याला काय झालंय?" },
+          { type: "dlg", char: "गण्या", note: "(हळूच)", text: "माहीत नाही. पण काहीतरी आहे." },
+          { type: "action", text: "Camera विनूवर — तो चालत राहतो. मागे बघत नाही." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 3, deva: "वही", en: "Vahi",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "EXT. SCHOOL ROAD — AFTERNOON", lines: [
+          { type: "action", text: "शाळा सुटली. विनू, गण्या, बंटी तिघे चालत आहेत. रस्त्याने." },
+          { type: "dlg", char: "गण्या", text: "आज विक्याला सरांनी चांगलाच झोडपला — homework नाही म्हणून." },
+          { type: "dlg", char: "बंटी", note: "(विनूला)", text: "तुला बरं वाटलं असेल ना विक्याला. तो रोज तुला त्रास देतो." },
+          { type: "action", text: "विनू काहीच बोलत नाही. चालत राहतो." },
+          { type: "dlg", char: "गण्या", text: "पण तू केलंस काय त्याला? सरळ नडलास." },
+          { type: "action", text: "विनू अजून शांत." },
+          { type: "dlg", char: "बंटी", text: "बोल ना काहीतरी." },
+          { type: "dlg", char: "विनू", note: "(हळूच)", text: "राहू दे." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "EXT. CROSSROAD — CONTINUOUS", lines: [
+          { type: "action", text: "दोन वाटेवर येतात तिघे." },
+          { type: "dlg", char: "गण्या", text: "आमची वाट इकडे. तू येतोस का मिसळ खायला?" },
+          { type: "dlg", char: "विनू", text: "नाही — मी पुढे जातो." },
+          { type: "action", text: "बंटी आणि गण्या एकमेकांकडे बघतात. मग निघतात आपल्या वाटेने." },
+          { type: "action", text: "विनू एकटा पुढे चालत राहतो. शांत रस्ता." },
+          { type: "action", text: "रस्त्याच्या बाजूला एक शेत दिसतं. विनू चालता चालता बघतो —" },
+          { type: "action", text: "शेतात विक्या आहे. शाळेच्या गणवेशातच. शेताला पाणी भरतोय. पाणी भरता भरता शेजारी बसतो आणि अभ्यास करू लागतो — दोन्ही एकत्र जमत नाहीत. वही ओली होतेय. विक्या frustrated होतो. वही बंद करतो. bag मध्ये टाकतो. परत कामाला लागतो." },
+        ]}
+      ]},
+      { tag: "cont", label: "↩ Continued", scenes: [
+        { hdr: "EXT. FIELD PATH — CONTINUOUS", lines: [
+          { type: "action", text: "विनू चालत राहतो. बघत नाही विक्याकडे." },
+          { type: "action", text: "एक पाऊल. दोन पावलं. तीन पावलं." },
+          { type: "action", text: "थांबतो. मागे वळतो." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger", scenes: [
+        { hdr: "EXT. FIELD — LATER", lines: [
+          { type: "action", text: "शेतात आता शांतता. विक्या उसातून बाहेर येतो. थकून बसतो. त्याची नजर खाली जाते. वहीजवळ आणखी एक वही ठेवलेली आहे. उचलतो. उघडतो." },
+          { type: "action", text: "विनूची homework — पूर्ण केलेली. नीट. स्वच्छ वही." },
+          { type: "action", text: "विक्या वर बघतो — रस्त्यावर कुणी नाही." },
+          { type: "action", text: "विक्या वहीकडे बघतोय." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 4, deva: "कवठ", en: "Kavath",
+    sections: [
+      { tag: "hook", label: "⬛ Hook (0–5 sec)", scenes: [
+        { hdr: "INT. CLASSROOM — MORNING", lines: [
+          { type: "action", text: "वर्ग सुरू व्हायच्या आधी. मुलं बसत आहेत. गोंधळ." },
+          { type: "action", text: "विक्या वर्गात येतो. नेहमीसारखं — मुलं बाजूला होतात. शांतता. विक्या चालत येतो. थेट विनूच्या बाकापाशी. थांबतो." },
+          { type: "action", text: 'वर्ग freeze. "आज काय होणार?"' },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "विक्या खिशातून एक कवठ काढतो. विनूच्या बाकावर ठेवतो. काहीच बोलत नाही. वळतो. आपल्या जागेवर जातो. बसतो." },
+          { type: "action", text: "वर्गात पूर्ण शांतता. सगळे विनूकडे बघतात. मग विक्याकडे. मग विनूकडे." },
+          { type: "action", text: "विनू कवठाकडे बघतो. उचलतो. हुंगतो." },
+          { type: "dlg", char: "विनू", note: "(हळूच, स्वतःशीच)", text: "चांगलं पिकलय." },
+          { type: "action", text: "बंटी विनूच्या कानाशी येतो." },
+          { type: "dlg", char: "बंटी", note: "(कुजबुजत)", text: "विक्याने दिलं तुला?" },
+          { type: "dlg", char: "विनू", text: "हो." },
+          { type: "dlg", char: "बंटी", text: "का?" },
+          { type: "dlg", char: "विनू", text: "माहीत नाही." },
+          { type: "action", text: "गण्या दुसऱ्या बाजूने येतो." },
+          { type: "dlg", char: "गण्या", note: "(हळूच)", text: "विक्याने कुणाला कधी काही दिलंय का आधी?" },
+          { type: "action", text: "मुलं एकमेकांकडे बघतात. एकसाथ नाही म्हणून मान हलवतात." },
+          { type: "action", text: "सगळे विनूकडे बघत आहेत." },
+          { type: "dlg", char: "गण्या", note: "(हळूच, स्वतःशीच)", text: "नक्कीच bond असणार." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger", scenes: [
+        { hdr: "INT. CLASSROOM — LATER", lines: [
+          { type: "action", text: "तास संपतो. मुलं बाहेर जातात." },
+          { type: "action", text: "एक मुलगा — राहुल — विनूजवळ येतो. थांबतो." },
+          { type: "dlg", char: "राहुल", note: "(हळूच)", text: "एक विचारू का?" },
+          { type: "action", text: "विनू वर बघतो." },
+          { type: "dlg", char: "राहुल", text: "विक्याशी कसं बोलायचं — माहीत आहे का तुला?" },
+          { type: "dlg", char: "विनू", text: "का?" },
+          { type: "dlg", char: "राहुल", text: "तो माझ्या भावाला त्रास देतो. तू एकटा आहेस जो त्याच्याशी नीट बोलतो." },
+          { type: "action", text: "विनू एक क्षण. Uncomfortable." },
+          { type: "dlg", char: "विनू", text: "मी... माहीत नाही." },
+          { type: "action", text: "राहुल disappointed होतो. जातो." },
+          { type: "action", text: "गण्या हे ऐकत होता. विनूकडे बघतो." },
+          { type: "dlg", char: "गण्या", text: "तुला खरंच माहीत नाही — की सांगायचं नाही?" },
+          { type: "action", text: "विनू काहीच बोलत नाही." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 5, deva: "गॉगल", en: "Gogal",
+    sections: [
+      { tag: "hook", label: "⬛ Hook (0–5 sec)", scenes: [
+        { hdr: "INT. CLASSROOM — MORNING", lines: [
+          { type: "action", text: "बंटी बाकावर मोठा चमकदार गॉगल घालून बसला आहे. गण्या बाजूला बसलेला. बंटीकडे बघतो. Satisfied expression." },
+          { type: "dlg", char: "गण्या", note: "(हळूच)", text: "कसा वाटतोय?" },
+          { type: "dlg", char: "बंटी", note: "(गॉगल मधून)", text: "एकदम best. ती बघेल ना आता नक्की?" },
+          { type: "action", text: "विनू दुसऱ्या बाजूला बसलेला. बंटीकडे बघतो. एक सेकंद." },
+          { type: "dlg", char: "विनू", note: "(हळूच)", text: "हे काय घातलंय?" },
+          { type: "dlg", char: "गण्या", text: "मुलींना tough आणि cool मुलं आवडतात. Image बनवायला हवी आपण बंटी भाऊंची." },
+          { type: "dlg", char: "विनू", text: "कुठून आणला हा?" },
+          { type: "dlg", char: "बंटी", text: "जत्रेतून. पन्नास रुपयाला." },
+          { type: "action", text: "विनू बंटीकडे बघतो. काहीच बोलत नाही." },
+          { type: "action", text: "सोनी वर्गात येते. बंटी straighten होतो. Ready. सोनी सरळ आपल्या जागेवर जाते. बंटीकडे बघतच नाही." },
+          { type: "action", text: "बंटीचा चेहरा पडतो." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "सर वर्गात येतात. बोर्डकडे जातात. वळतात. बंटी दिसतो — गॉगल घातलेला." },
+          { type: "dlg", char: "सर", note: "(थांबून)", text: "ए — हे काय आहे डोक्यावर?" },
+          { type: "dlg", char: "बंटी", text: "सर ते..." },
+          { type: "dlg", char: "सर", text: "काढ आधी." },
+          { type: "action", text: "बंटी गॉगल काढतो. खाली ठेवतो. वर्गात हशा. बंटी सोनीकडे बघतो — ती वहीत लिहतेय. बघितलंच नाही. बंटी रागात गण्याकडे बघतो." },
+          { type: "dlg", char: "गण्या", text: "Image बनायला वेळ लागतो. आणि हे असं ५० रुपयात नाही बनत." },
+          { type: "dlg", char: "विनू", text: "याने काही नाही होणार." },
+          { type: "dlg", char: "बंटी", text: "काय?" },
+          { type: "dlg", char: "गण्या", text: "तुला काय कळणारे यातलं? बंट्या माझं ऐक तू." },
+          { type: "action", text: "बंटी अजून आशेने विनूकडेच बघतोय. विनू बंटीच्या बॅगेतून त्याची वही काढतो. वहीत छोट्या छोट्या चित्रांची सुटी पाने आहेत." },
+          { type: "dlg", char: "विनू", text: "यातलं एखादं दे तिला. cute वाटेल." },
+          { type: "dlg", char: "गण्या", text: "अय लेका... असं काय नको." },
+          { type: "action", text: "Silence. बंटीला थोडं पटत नाही." },
+          { type: "dlg", char: "विनू", text: "नसेल वाटत तर, मग नको करूस." },
+          { type: "dlg", char: "गण्या", text: "याला काय माहीत मुलींबद्दल? गॉगल strategy better आहे." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger (70–90 sec)", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "बंटी दोघांकडे बघतो. गण्या — confident. विनू — uncertain." },
+          { type: "dlg", char: "बंटी", note: "(गण्याला)", text: "गॉगल strategy fail झाली." },
+          { type: "dlg", char: "गण्या", text: "एक दिवसात नाही होत. टाइम द्यायला हवा." },
+          { type: "action", text: "बंटी विनूकडे बघतो." },
+          { type: "dlg", char: "बंटी", text: "यातलंच देऊ की दुसरं बनवू." },
+          { type: "dlg", char: "विनू", note: "(हळूच)", text: "तिला बघून काय वाटतं ते बनव." },
+          { type: "action", text: "बंटी विचारात पडतो. गण्या गॉगल उचलतो — परत घालतो." },
+          { type: "dlg", char: "गण्या", text: "मी तरी image बनवतो." },
+          { type: "action", text: "विनू गण्याकडे बघतो. एक सेकंद." },
+          { type: "dlg", char: "विनू", note: "(हळूच)", text: "सर अजून आहेत वर्गात." },
+          { type: "action", text: "गण्या वर बघतो — सर बोर्डकडे तोंड करून आहेत." },
+          { type: "action", text: "गण्या गॉगल खाली ठेवतो." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 6, deva: "Painting", en: "Painting",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "INT. CLASSROOM — DAY", lines: [
+          { type: "action", text: "बंटी जमिनीवर फिट आल्यासारखा पडलाय. गण्या आणि विनू त्याला उठवण्याचा प्रयत्न करत आहेत. दोघे घाबरलेत." },
+          { type: "dlg", char: "गण्या", text: "बंटी! बंटी उठ!" },
+          { type: "dlg", char: "विनू", text: "काय झालं याला?" },
+          { type: "action", text: "Camera pan — बंटी tension मध्ये बसला आहे. नखं चावतोय." },
+          { type: "action", text: "Camera pan — विनू tension मध्ये." },
+          { type: "action", text: "Camera pan — गण्या. गॉगल लावून बसलाय. निवांत." },
+          { type: "action", text: "एका बाकावर एका छोट्याशा cute पाकिटात चित्र ठेवलं आहे." },
+          { type: "action", text: "गण्या उसासा सोडून गॉगल काढतो. बंटीच्या डोक्यावर गॉगल लावायला जातो." },
+          { type: "dlg", char: "गण्या", text: "ऐक माझं — हे घाल." },
+          { type: "action", text: "गण्या चिडून गॉगल काढतो." },
+          { type: "dlg", char: "बंटी", text: "थांब न जरा." },
+          { type: "action", text: "दोघे चिडून बडबड करू लागतात. तेवढ्यात —" },
+          { type: "dlg", char: "विनू", text: "थांबा थांबा... आली आली आली!" },
+          { type: "action", text: 'सोनी वर्गात चालत येते. विनू दोघांना गप करतो. दोघे थांबतात. स्थिर बसतात. सोनी बाकावर बसते. पाकीट बघते. आश्चर्य. आजूबाजूला बघते. तिघे दिसतात. तिघे पण घाबरून आजूबाजूला बघतात — "आम्ही नाही केलं" expression.' },
+          { type: "action", text: "सोनी पाकीट उघडते. छोट्याशा कागदावर cute painting आहे — एका गवताळ माळरानावर एक छोटसं रानफूल. सोनी ते बघत बसते." },
+          { type: "dlg", char: "गण्या", note: "(हळूच)", text: "फालतू. रानफुलची painting बकवास आयडिया." },
+          { type: "action", text: "सोनी बघत बसली आहे. बंटीचा श्वास वाढू लागतो. सोनी बघता बघता लाजून हसते. तसा बंटी खाली कोसळतो. गण्या आणि विनू त्याला हलवून उठवत आहेत. गण्या जोरात कानाखाली मारतो. बंटी उठतो. उठल्या उठल्या विनूचा मुका घेतो." },
+          { type: "dlg", char: "बंटी", text: "गुरू गुरू... गुरू. तुम्ही महान आहात." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger", scenes: [
+        { hdr: null, lines: [
+          { type: "action", text: "बंटी आणि गण्या विनूला घेऊन नाचू लागतात. विनू uncomfortable — सुटायचा प्रयत्न करतोय." },
+          { type: "action", text: "Camera pan — अभ्या बाकावर बसला आहे. शेजारी त्याचा पंटर. अभ्या तिघांना बघतो. सोनीला बघतो." },
+          { type: "dlg", char: "अभ्या", note: "(attitude)", text: "नाव काय याचं?" },
+          { type: "dlg", char: "पंटर", text: "विनय... विनू." },
+          { type: "action", text: "अभ्या एक क्षण विनूकडे बघत राहतो." },
+          { type: "dlg", char: "अभ्या", note: "(attitude)", text: "विक्या." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 7, deva: "Bike", en: "Bike",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "EXT. SCHOOL ROAD — MORNING", lines: [
+          { type: "action", text: "आजूबाजूला शेत. मधल्या वाटेवरून विनू एकटाच चाललाय. कोणीतरी मागे आहे असा त्याला संशय येतोय." },
+          { type: "action", text: "एक बाइक हळूच त्याच्या मागून येताना दिसते." },
+          { type: "action", text: "तो चालण्याची speed वाढवतो. विनूची speed वाढू लागते तशी गाडी पण fast होते. विनू पळायला लागतो." },
+          { type: "action", text: "गाडी जोरात विनूच्या दिशेने येते. विनूचा जोरात ओरडण्याचा आवाज." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "EXT. SCHOOL ROAD — SAME", lines: [
+          { type: "action", text: "अभ्या आणि त्याचा पंटर गाडी उचलत उठतात. विनू कपडे झाडत बसला आहे." },
+          { type: "dlg", char: "अभ्या", text: "अरे येडा आहे का तू? घाबरलो ना मी." },
+          { type: "dlg", char: "विनू", text: "मला का उडवलं?" },
+          { type: "dlg", char: "अभ्या", text: "तू पळतो कशाला. Brake नाय लागत एक तर. नुकसान केलं." },
+          { type: "action", text: "विनू स्वतःला सावरत उठतो. उदास झालाय." },
+          { type: "dlg", char: "विनू", note: "(हळूच)", text: "Sorry!" },
+          { type: "action", text: "मान खाली घालून निघून जातो. अभ्याला हे कळतं." },
+          { type: "dlg", char: "अभ्या", text: "विक्या..." },
+          { type: "action", text: "विनू मागे वळतो." },
+          { type: "dlg", char: "विनू", text: "विनू." },
+          { type: "dlg", char: "अभ्या", text: "आहो विनू शेठ — बसा, सोडतो तुम्हाला." },
+          { type: "dlg", char: "विनू", text: "नको — मी जातो." },
+          { type: "dlg", char: "अभ्या", text: "अरे असं कसं जाणार — मी असताना." },
+          { type: "action", text: "अभ्या त्याच्या जवळ गाडी नेतो. पंटर विनूला घेऊन मध्ये बसतो. विनू नको नको म्हणतोय." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger", scenes: [
+        { hdr: "EXT. SCHOOL GATE — MOMENTS LATER", lines: [
+          { type: "action", text: "गण्या आणि बंटी चालत शाळेत जात आहेत." },
+          { type: "dlg", char: "बंटी", text: "विनू नाय दिसला आज रस्त्यात." },
+          { type: "action", text: "जोरजोरात horn वाजवत अभ्या आत घुसतो. बाइकवरून बंटीला टपली मारतो." },
+          { type: "dlg", char: "अभ्या", text: "अरे व्हय ना बाजू. टेमल्या." },
+          { type: "action", text: "गाडी त्यांच्या बाजूने आत जाते. त्यांना विनू मध्ये बसलेला दिसतो. विनू दोघांना हात दाखवतो." },
+          { type: "action", text: "तिघे गाडीवरून उतरतात. विनू उतरून बंटी, गण्याकडे जायला लागतो. अभ्या त्याला पकडतो." },
+          { type: "dlg", char: "अभ्या", text: "विनू शेठ — मोठ्या लोकांबरोबर रहा आता. चला." },
+          { type: "action", text: "दोघे विनूला मध्ये पकडून नेतात." },
+          { type: "dlg", char: "गण्या", text: "आयला — गुरू झालाय बाबा आता तो." },
+          { type: "action", text: "दोघे खूश नाहीत." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 8, deva: "Deal", en: "Deal",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "INT. CLASSROOM — AFTERNOON", lines: [
+          { type: "action", text: "अभ्या विनूच्या बाकाजवळ येतो. शेजारी बसतो. विनू बॅग भरतोय. अभ्याला बघतो." },
+          { type: "action", text: "पंटर मागे उभा. वर्गात कोणीच नाहीये." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "घंटेचा आवाज. शाळा सुटलीये. अभ्या table वर कोपर टेकवतो. Casual." },
+          { type: "dlg", char: "अभ्या", text: "मग सोनीबद्दल काय वाटतं?" },
+          { type: "dlg", char: "सोनी", text: "चांगली आहे." },
+          { type: "dlg", char: "अभ्या", text: "I know. आणि चांगल्या मुलींनी चांगल्या मुलांकडे राहिलं पाहिजे — काय म्हणतोस?" },
+          { type: "action", text: "विनू अभ्याकडे look टाकतो. अभ्या खिशातून ५०० ची नोट काढून विनूसमोर ठेवतो. Smile." },
+          { type: "action", text: "विनूचा प्रश्नार्थक चेहरा." },
+          { type: "dlg", char: "अभ्या", text: "खाऊसाठी तुला." },
+          { type: "dlg", char: "विनू", text: "नकोय मला." },
+          { type: "dlg", char: "अभ्या", text: "ठेव रे. आता तू मला help करणार म्हटल्यावर मे पण काहीतरी दिलंच पाहिजे ना." },
+          { type: "dlg", char: "विनू", text: "कसली help." },
+          { type: "dlg", char: "अभ्या", text: "बंटीची केली तशी माझी पण करायची. ठिके?" },
+          { type: "action", text: "विनूला कळतं. विनू नाही म्हणू लागतो." },
+          { type: "dlg", char: "विनू", text: "मी नाही काही केलंय. मला नाही जमणार." },
+          { type: "action", text: "तेवढ्यात गण्या तिकडे येतो." },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger", scenes: [
+        { hdr: null, lines: [
+          { type: "dlg", char: "गण्या", text: "काय झालं विनू?" },
+          { type: "dlg", char: "अभ्या", text: "अरे तुझा मित्र help नाही करत." },
+          { type: "action", text: "गण्या नोटीकडे बघतो. आणि उचलतो." },
+          { type: "dlg", char: "गण्या", text: "अरे सरकार — का नाही करणार. तुमचं नाही करणार तर कोणाचं करणार." },
+          { type: "action", text: "विनू गण्याला नाही म्हणतोय." },
+          { type: "dlg", char: "विनू", text: "अरे ते नको. नाही जमणार मला." },
+          { type: "dlg", char: "अभ्या", text: "तू गप. थोडं तरी confident हो आयुष्यात. सगळं जमेल." },
+          { type: "dlg", char: "गण्या", text: "निश्चिंत रहा तुम्ही." },
+          { type: "action", text: "अभ्या आणि पंटर बाहेर जातात. गण्या त्यांच्या मागे जातो." },
+          { type: "dlg", char: "विनू", text: "अरे गणेश ऐक तर." },
+          { type: "action", text: "गणेश तसाच बाहेर जातो. विनूच्या चेहऱ्यावर काळजी." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 9, deva: "गॉगल 2", en: "Gogal 2",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "INT. CLASSROOM — MORNING", lines: [
+          { type: "action", text: "विनू, गण्या, बंटी — तिघे बाकावर बसलेत. तिघांच्याही डोळ्यावर चमकदार गॉगल." },
+          { type: "action", text: "तिघे एकदम चुत्या दिसत आहेत. वर्गातले दोन मुलं बघतात. हसतात." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "dlg", char: "गण्या", note: "(हळूच, विनूकडे वळत)", text: "कर ना अभ्याचं काम. चांगले पैसे मिळतील आपल्याला." },
+          { type: "dlg", char: "विनू", note: "(गॉगल मधून)", text: "काम काय आहे नक्की माहीत आहे का तुला?" },
+          { type: "dlg", char: "गण्या", text: "अभ्यासात help पाहिजे असेल. विक्याला केली तशी बाकी काय?" },
+          { type: "dlg", char: "विनू", text: "सोनीला impress करायचंय त्याला?" },
+          { type: "action", text: "Silence. गण्या freeze होतो." },
+          { type: "dlg", char: "गण्या", text: "कुठली सोनी?" },
+          { type: "dlg", char: "विनू", text: "एकच सोनी आहे. बंटीची." },
+          { type: "action", text: "गण्या पटकन गॉगल काढतो." },
+          { type: "dlg", char: "विनू", text: "हे नाही करता येणार. आपण त्याचे पैसे देऊन टाकू." },
+          { type: "action", text: "गण्या विनूचा गॉगल पण काढतो." },
+          { type: "dlg", char: "गण्या", note: "(panic)", text: "आधी नाही सांगता येत का तुला?" },
+          { type: "dlg", char: "विनू", text: "मी सांगत होतो तुला. तू ऐकलंच नाहीस." },
+          { type: "action", text: "गण्या freeze होऊन बसला आहे." },
+          { type: "dlg", char: "विनू", note: "(अंदाज घेत)", text: "पैसे आहेत ना गणेश?" },
+        ]}
+      ]},
+      { tag: "cliff", label: "⚡ Cliffhanger", scenes: [
+        { hdr: "INT. CLASSROOM — CONTINUOUS", lines: [
+          { type: "action", text: "तेवढ्यात — बंटी उठतो. सोनीकडे चालायला लागतो — लाजत लाजत." },
+          { type: "action", text: "विनू आणि गण्या बघतात. बंटी slow motion मध्ये सोनीकडे चालत जातोय. तेवढ्यात गण्या येऊन त्याच्या डोळ्यावरून गॉगल काढून घेतो आणि बाहेर पळत जातो." },
+          { type: "action", text: "विनूला कळतं — गॉगलवर पैसे गेले. विनू मागे बघतो. अभ्या विनूला hi करतोय." },
+        ]}
+      ]},
+    ]
+  },
+  {
+    num: 10, deva: "सरकार", en: "Sarkar",
+    sections: [
+      { tag: "hook", label: "⬛ Hook", scenes: [
+        { hdr: "INT. SCHOOL GATE — AFTERNOON", lines: [
+          { type: "action", text: "शाळेच्या गेटवर विनू आणि गण्या उभे आहेत. विनू गण्याकडे बघतोय. गण्या नजर चोरतोय. उगाच शिट्टी मारतोय. शांतता." },
+          { type: "dlg", char: "विनू", note: "(जोरात)", text: "अरे बोल..." },
+          { type: "action", text: "गण्या घाबरतो." },
+          { type: "dlg", char: "गण्या", text: "हळू जरा." },
+          { type: "dlg", char: "विनू", text: "आणलेस का पैसे." },
+          { type: "action", text: "गण्या रडवेला चेहरा करतो. आणि गॉगल काढतो खिशातून." },
+          { type: "dlg", char: "गण्या", text: "Return नाही घेणार म्हणतो." },
+        ]}
+      ]},
+      { tag: "scene", label: "▶ Scene", scenes: [
+        { hdr: "INT. SCHOOL GATE — MOMENTS LATER", lines: [
+          { type: "action", text: "गण्या डोकं पकडून खाली बसलाय. वडापाव खातोय. विनूच्या हातात गॉगल आहेत. एक हाताने वडापाव खातोय." },
+          { type: "dlg", char: "विनू", note: "(चिडून)", text: "कोणी सांगितलं तुला गॉगल आणायला?" },
+          { type: "action", text: "गण्या विनूकडे बघतो." },
+          { type: "dlg", char: "गण्या", text: "पहिल्यांदा तुला चिडलेलं बघितलं. डोळ्यात पाणीच आलं माझ्या." },
+          { type: "dlg", char: "विनू", text: "दीडशेचे तीन. साडेचारशे झाले. बाकी ५० कुठे आहेत?" },
+          { type: "dlg", char: "गण्या", text: "तुला काय वाटतं हा वडापाव कुठून आणलाय?" },
+          { type: "action", text: "विनू वडापावकडे बघतो. परत चिडतो." },
+          { type: "dlg", char: "विनू", text: "अरे... गण्या..." },
+          { type: "dlg", char: "गण्या", text: "जाऊ दे खाऊन घे. पन्नास वाचवून असं काय होणारे." },
+          { type: "action", text: "विनू पण tension मध्ये गण्याच्या बाजूला बसतो. बंटी सोनीकडे बघत लांब उभा आहे. लाजतोय. गण्या आणि विनू बघत आहेत. त्यांच्या समोर बाइक येते." },
+          { type: "dlg", char: "गण्या", note: "(न बघत)", text: "अय कोणे येडमाट." },
+          { type: "action", text: "गण्या वर बघतो. अभ्या आणि त्याचं मित्र गाडीवर आहेत." },
+          { type: "dlg", char: "गण्या", text: "अयो मालक तुम्ही?" },
+          { type: "action", text: "अभ्या बंटी-सोनीकडे बघतो. परत दोघांकडे." },
+          { type: "dlg", char: "अभ्या", text: "त्या बंड्याचं लग्न लागल्यावर माझं काम करतो का? पैसे घेतले न लगेच." },
+          { type: "dlg", char: "विनू", text: "मला नाही जम..." },
+          { type: "action", text: "गण्या विनूला अडवतो." },
+          { type: "dlg", char: "अभ्या", text: "काय म्हणाला?" },
+          { type: "dlg", char: "गण्या", text: "एक आठवड्यात मालक. गुरू जालीम उपाय काढताहेत." },
+          { type: "dlg", char: "अभ्या", text: "चांगलंय. नाही झालं तर घशात हात घालून पैसे काढेन." },
+          { type: "action", text: "गण्या विनू दोघांच्या चेहऱ्यावर भीती." },
+        ]}
+      ]},
+    ]
+  },
+];
+
+let current = 0;
+
+function buildNav() {
+  const nav = document.getElementById('epNav');
+  episodes.forEach((ep, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ep-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = `Ep ${ep.num} · ${ep.deva}`;
+    btn.onclick = () => showEp(i);
+    nav.appendChild(btn);
+  });
+}
+
+function buildEpisodes() {
+  const container = document.getElementById('epContainer');
+  episodes.forEach((ep, i) => {
+    const div = document.createElement('div');
+    div.className = 'episode' + (i === 0 ? ' visible' : '');
+    div.id = 'ep' + i;
+
+    let html = `
+      <div class="ep-header">
+        <div class="ep-num">${String(ep.num).padStart(2,'0')}</div>
+        <div class="ep-meta">
+          <div class="ep-label">Episode ${ep.num}</div>
+          <div class="ep-title">${ep.deva}</div>
+        </div>
+      </div>
+      <div class="ep-rule"></div>
+    `;
+
+    ep.sections.forEach(sec => {
+      html += `<div class="tag tag-${sec.tag}">${sec.label}</div>`;
+      sec.scenes.forEach(sc => {
+        if (sc.hdr) html += `<div class="scene-hdr">${sc.hdr}</div>`;
+        sc.lines.forEach(line => {
+          if (line.type === 'action') {
+            html += `<p class="action${line.en ? ' en' : ''}">${line.text}</p>`;
+          } else if (line.type === 'dlg') {
+            html += `<div class="dlg">
+              <div class="dlg-char">${line.char}</div>
+              ${line.note ? `<div class="dlg-note">${line.note}</div>` : ''}
+              <div class="dlg-text">${line.text}</div>
+            </div>`;
+          }
+        });
+      });
+    });
+
+    html += `<div class="cut">CUT TO BLACK.</div>`;
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+}
+
+function showEp(n) {
+  document.getElementById('ep' + current).classList.remove('visible');
+  document.querySelectorAll('.ep-btn')[current].classList.remove('active');
+  current = n;
+  document.getElementById('ep' + current).classList.add('visible');
+  document.querySelectorAll('.ep-btn')[current].classList.add('active');
+  document.getElementById('epCounter').textContent = `Episode ${current + 1} of ${episodes.length}`;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === episodes.length - 1;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function changeEp(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < episodes.length) showEp(next);
+}
+
+buildNav();
+buildEpisodes();
+showEp(0);
+</script>
+</body>
+</html>
